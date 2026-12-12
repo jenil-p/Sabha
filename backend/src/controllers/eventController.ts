@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { AppError } from "../middleware/errorHandler.js";
+import { createEvent } from "../services/eventService.js";
 
 export const EVENT_CATEGORIES = [
   "concert",
@@ -34,6 +34,8 @@ export const createEventSchema = eventEditableFieldsSchema.extend({
   seatsAvailable: z.number().int().min(0).max(100_000),
 });
 
-export async function create(_req: Request, _res: Response): Promise<void> {
-  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
+export async function create(req: Request, res: Response): Promise<void> {
+  const input = createEventSchema.parse(req.body);
+  const event = await createEvent(input);
+  res.status(201).json({ event });
 }
