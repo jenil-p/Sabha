@@ -1,9 +1,13 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { AppError } from "../middleware/errorHandler.js";
-import { bookEvent, listMyBookings } from "../services/bookingService.js";
+import {
+  bookEvent,
+  cancelBooking,
+  listMyBookings,
+} from "../services/bookingService.js";
 import {
   assertValidEventId,
+  assertValidUuid,
   paginationQuerySchema,
 } from "./eventController.js";
 
@@ -24,6 +28,12 @@ export async function listMine(req: Request, res: Response): Promise<void> {
   res.status(200).json(result);
 }
 
-export async function cancel(_req: Request, _res: Response): Promise<void> {
-  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
+export async function cancel(req: Request, res: Response): Promise<void> {
+  const bookingId = assertValidUuid(
+    req.params.id,
+    "BOOKING_NOT_FOUND",
+    "Booking not found",
+  );
+  const booking = await cancelBooking(bookingId, req.user!.id);
+  res.status(200).json({ booking });
 }

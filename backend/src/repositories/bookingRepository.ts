@@ -133,10 +133,95 @@ export async function listBookingsByUser(
 }
 
 export async function cancelBooking(
-  _bookingId: string,
-  _userId: string,
+  bookingId: string,
+  userId: string,
 ): Promise<BookingDto> {
-  throw new Error("Not implemented");
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const lookupResult = await client.query<{ event_id: string }>(
+      `SELECT event_id
+       FROM bookings
+       WHERE id = $1`,
+      [bookingId],
+    );
+    const lookupRow = lookupResult.rows[0];
+    if (!lookupRow) {
+      throw new BookingNotFoundError();
+    }
+
+    // Lock event row before booking row to match DELETE /api/events/:id lock order.
+    const eventLockResult = await client.query<{
+      deleted_at: Date | null;
+      is_past: boolean;
+    }>(
+      `SELECT deleted_at, (starts_at <= now()) AS is_past
+       FROM events
+       WHERE id = $1
+       FOR UPDATE`,
+      [lookupRow.event_id],
+    );
+    const eventRow = eventLockResult.rows[0];
+
+    const bookingLockResult = await client.query<BookingRow>(
+      `SELECT ${BOOKING_RETURNING_COLUMNS}
+       FROM bookings
+       WHERE id = $1
+       FOR UPDATE`,
+      [bookingId],
+    );
+    const bookingRow = bookingLockResult.rows[0];
+    if (!bookingRow) {
+      throw new BookingNotFoundError();
+    }
+
+    if (bookingRow.user_id !== userId) {
+      throw new ForbiddenBookingAccessError();
+    }
+
+    if (bookingRow.status === "cancelled") {
+      throw new BookingAlreadyCancelledError();
+    }
+
+    if (eventRow?.is_past) {
+      throw new PastEventError();
+    }
+
+    if (eventRow?.deleted_at !== null) {
+      throw new BookingAlreadyCancelledError();
+    }
+
+    const updatedBookingResult = await client.query<BookingRow>(
+      `UPDATE bookings
+       SET status = 'cancelled',
+           cancelled_at = now()
+       WHERE id = $1
+         AND status = 'confirmed'
+       RETURNING ${BOOKING_RETURNING_COLUMNS}`,
+      [bookingId],
+    );
+
+    if (updatedBookingResult.rows.length === 0) {
+      throw new BookingAlreadyCancelledError();
+    }
+
+    await client.query(
+      `UPDATE events
+       SET seats_available = seats_available + $2,
+           updated_at = now()
+       WHERE id = $1`,
+      [lookupRow.event_id, Number(bookingRow.tickets)],
+    );
+
+    await client.query("COMMIT");
+    return mapBookingRow(updatedBookingResult.rows[0]);
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export class InsufficientSeatsError extends Error {

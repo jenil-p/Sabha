@@ -5,6 +5,6 @@ import { authenticate } from "../middleware/authMiddleware.js";
 export function createBookingRouter(): Router {
   const router = Router();
   router.get("/me", authenticate, listMine);
-  router.post("/:id/cancel", cancel);
+  router.post("/:id/cancel", authenticate, cancel);
   return router;
 }
