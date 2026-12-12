@@ -3,6 +3,7 @@ import { loadEnv } from "./config/env.js";
 import { pool } from "./db/pool.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
+import { createEventRouter } from "./routes/eventRoutes.js";
 
 export function createApp(): Express {
   loadEnv();
@@ -18,6 +19,7 @@ export function createApp(): Express {
   });
 
   app.use("/api/auth", createAuthRouter());
+  app.use("/api/events", createEventRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);
