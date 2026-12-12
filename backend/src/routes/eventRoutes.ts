@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { book } from "../controllers/bookingController.js";
 import {
   addSeats,
   create,
@@ -19,6 +20,7 @@ export function createEventRouter(): Router {
   router.post("/", authenticate, requireAdmin, create);
   router.put("/:id", authenticate, requireAdmin, update);
   router.post("/:id/add-seats", authenticate, requireAdmin, addSeats);
+  router.post("/:id/book", book);
   router.delete("/:id", authenticate, requireAdmin, remove);
   return router;
 }
