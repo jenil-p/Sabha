@@ -33,10 +33,31 @@ interface UserRow {
   created_at: Date;
 }
 
+interface UserWithPasswordRow extends UserRow {
+  password_hash: string;
+}
+
 export async function findUserByEmail(
-  _email: string,
+  email: string,
 ): Promise<UserRecord | null> {
-  return null;
+  const result = await pool.query<UserWithPasswordRow>(
+    `SELECT id, name, email, role, created_at, password_hash
+     FROM users
+     WHERE email = $1`,
+    [email],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    return null;
+  }
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    createdAt: row.created_at,
+    passwordHash: row.password_hash,
+  };
 }
 
 export async function createUser(input: CreateUserInput): Promise<PublicUser> {
