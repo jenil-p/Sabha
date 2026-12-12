@@ -11,4 +11,4 @@ COPY migrations ./migrations
 
 RUN npm run build
 
-CMD ["sh", "-c", "npm run migrate:up && npm start"]
+CMD ["sh", "-c", "npm run migrate:up && npm run seed:admin && npm start"]

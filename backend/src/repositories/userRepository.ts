@@ -60,6 +60,12 @@ export async function findUserByEmail(
   };
 }
 
+export async function createAdminUser(
+  _input: CreateUserInput,
+): Promise<PublicUser> {
+  throw new Error("Not implemented");
+}
+
 export async function createUser(input: CreateUserInput): Promise<PublicUser> {
   try {
     const result = await pool.query<UserRow>(
