@@ -31,6 +31,46 @@ export interface CreateEventInput {
   seatsAvailable: number;
 }
 
+export interface PaginationInput {
+  page: number;
+  limit: number;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PaginatedEventsResult {
+  events: EventDto[];
+  pagination: PaginationMeta;
+}
+
+export function buildPaginatedEventsResult(
+  events: EventDto[],
+  page: number,
+  limit: number,
+  total: number,
+): PaginatedEventsResult {
+  return {
+    events,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: total === 0 ? 0 : Math.ceil(total / limit),
+    },
+  };
+}
+
+export async function listUpcomingEvents(
+  _pagination: PaginationInput,
+): Promise<PaginatedEventsResult> {
+  throw new Error("Not implemented");
+}
+
 export class DuplicateEventCodeError extends Error {
   constructor() {
     super("Event code already exists");

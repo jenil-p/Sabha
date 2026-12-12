@@ -4,7 +4,15 @@ import {
   DuplicateEventCodeError,
   type CreateEventInput,
   type EventDto,
+  type PaginatedEventsResult,
+  type PaginationInput,
 } from "../repositories/eventRepository.js";
+
+export async function listUpcomingEvents(
+  _pagination: PaginationInput,
+): Promise<PaginatedEventsResult> {
+  throw new Error("Not implemented");
+}
 
 export async function createEvent(input: CreateEventInput): Promise<EventDto> {
   try {

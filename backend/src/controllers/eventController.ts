@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { AppError } from "../middleware/errorHandler.js";
 import { createEvent } from "../services/eventService.js";
 
 export const EVENT_CATEGORIES = [
@@ -34,8 +35,38 @@ export const createEventSchema = eventEditableFieldsSchema.extend({
   seatsAvailable: z.number().int().min(0).max(100_000),
 });
 
+function parsePositiveIntQueryParam(defaultValue: number, max?: number) {
+  return z.preprocess(
+    (val) => (val === undefined ? defaultValue : val),
+    z
+      .union([
+        z.number(),
+        z
+          .string()
+          .trim()
+          .regex(/^\d+$/, "Must be a positive integer")
+          .transform((value) => Number(value)),
+      ])
+      .refine((n) => Number.isInteger(n) && n >= 1, {
+        message: "Must be an integer >= 1",
+      })
+      .refine((n) => max === undefined || n <= max, {
+        message: `Must be <= ${max}`,
+      }),
+  );
+}
+
+export const paginationQuerySchema = z.object({
+  page: parsePositiveIntQueryParam(1),
+  limit: parsePositiveIntQueryParam(50, 50),
+});
+
 export async function create(req: Request, res: Response): Promise<void> {
   const input = createEventSchema.parse(req.body);
   const event = await createEvent(input);
   res.status(201).json({ event });
+}
+
+export async function list(_req: Request, _res: Response): Promise<void> {
+  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
 }
