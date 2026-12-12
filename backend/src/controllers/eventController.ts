@@ -4,6 +4,7 @@ import { AppError } from "../middleware/errorHandler.js";
 import {
   addEventSeats,
   createEvent,
+  deleteEvent,
   listUpcomingEvents,
   searchUpcomingEvents,
   updateEvent,
@@ -190,6 +191,8 @@ export async function addSeats(req: Request, res: Response): Promise<void> {
   res.status(200).json({ event });
 }
 
-export async function remove(_req: Request, _res: Response): Promise<void> {
-  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
+export async function remove(req: Request, res: Response): Promise<void> {
+  const id = assertValidEventId(req.params.id);
+  await deleteEvent(id);
+  res.status(204).send();
 }

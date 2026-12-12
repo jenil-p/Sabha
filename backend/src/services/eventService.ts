@@ -2,6 +2,7 @@ import { AppError } from "../middleware/errorHandler.js";
 import {
   addEventSeats as incrementEventSeats,
   createEvent as insertEvent,
+  deleteEvent as softDeleteEvent,
   DuplicateEventCodeError,
   EventNotFoundError,
   listUpcomingEvents as findUpcomingEvents,
@@ -68,8 +69,12 @@ export async function addEventSeats(
   }
 }
 
-export async function deleteEvent(_id: string): Promise<void> {
-  throw new Error("Not implemented");
+export async function deleteEvent(id: string): Promise<void> {
+  try {
+    await softDeleteEvent(id);
+  } catch (error) {
+    return handleEventMutationError(error);
+  }
 }
 
 export async function createEvent(input: CreateEventInput): Promise<EventDto> {

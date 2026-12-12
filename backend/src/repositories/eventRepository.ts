@@ -357,6 +357,57 @@ export async function addEventSeats(
   return mapEventRow(result.rows[0]);
 }
 
-export async function deleteEvent(_id: string): Promise<void> {
-  throw new Error("Not implemented");
+export async function deleteEvent(id: string): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const lockResult = await client.query<{
+      deleted_at: Date | null;
+      is_past: boolean;
+    }>(
+      `SELECT deleted_at, (starts_at <= now()) AS is_past
+       FROM events
+       WHERE id = $1
+       FOR UPDATE`,
+      [id],
+    );
+    const eventRow = lockResult.rows[0];
+    if (!eventRow || eventRow.deleted_at !== null) {
+      throw new EventNotFoundError();
+    }
+
+    let returnedTickets = 0;
+    if (!eventRow.is_past) {
+      const cancelledResult = await client.query<{ tickets: number }>(
+        `UPDATE bookings
+         SET status = 'cancelled',
+             cancelled_at = now()
+         WHERE event_id = $1
+           AND status = 'confirmed'
+         RETURNING tickets`,
+        [id],
+      );
+      returnedTickets = cancelledResult.rows.reduce(
+        (sum, row) => sum + Number(row.tickets),
+        0,
+      );
+    }
+
+    await client.query(
+      `UPDATE events
+       SET deleted_at = now(),
+           updated_at = now(),
+           seats_available = seats_available + $2
+       WHERE id = $1`,
+      [id, returnedTickets],
+    );
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }
