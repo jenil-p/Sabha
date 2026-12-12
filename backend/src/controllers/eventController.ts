@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { AppError } from "../middleware/errorHandler.js";
 import {
   createEvent,
   listUpcomingEvents,
@@ -37,6 +38,20 @@ export const eventEditableFieldsSchema = z.object({
 export const createEventSchema = eventEditableFieldsSchema.extend({
   seatsAvailable: z.number().int().min(0).max(100_000),
 });
+
+export const updateEventSchema = eventEditableFieldsSchema.extend({
+  seatsAvailable: z.never().optional(),
+});
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function assertValidEventId(id: string | string[] | undefined): string {
+  if (typeof id !== "string" || !UUID_REGEX.test(id)) {
+    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+  }
+  return id;
+}
 
 function parsePositiveIntQueryParam(defaultValue: number, max?: number) {
   return z.preprocess(
@@ -153,4 +168,8 @@ export async function search(req: Request, res: Response): Promise<void> {
   const { page, limit, ...filters } = searchEventsQuerySchema.parse(req.query);
   const result = await searchUpcomingEvents(filters, { page, limit });
   res.status(200).json(result);
+}
+
+export async function update(_req: Request, _res: Response): Promise<void> {
+  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
 }

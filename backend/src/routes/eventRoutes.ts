@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { create, list, search } from "../controllers/eventController.js";
+import { create, list, search, update } from "../controllers/eventController.js";
 import {
   authenticate,
   requireAdmin,
@@ -10,5 +10,6 @@ export function createEventRouter(): Router {
   router.get("/", authenticate, list);
   router.get("/search", authenticate, search);
   router.post("/", authenticate, requireAdmin, create);
+  router.put("/:id", update);
   return router;
 }

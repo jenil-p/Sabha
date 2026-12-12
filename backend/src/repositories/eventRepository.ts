@@ -31,6 +31,20 @@ export interface CreateEventInput {
   seatsAvailable: number;
 }
 
+export type UpdateEventInput = Omit<CreateEventInput, "seatsAvailable">;
+
+export class EventNotFoundError extends Error {
+  constructor() {
+    super("Event not found");
+  }
+}
+
+export class PastEventError extends Error {
+  constructor() {
+    super("Event has already started");
+  }
+}
+
 export interface PaginationInput {
   page: number;
   limit: number;
@@ -167,6 +181,13 @@ export async function searchUpcomingEvents(
   }
 
   return queryPaginatedUpcomingEvents(conditions, params, pagination);
+}
+
+export async function updateEvent(
+  _id: string,
+  _input: UpdateEventInput,
+): Promise<EventDto> {
+  throw new Error("Not implemented");
 }
 
 export class DuplicateEventCodeError extends Error {

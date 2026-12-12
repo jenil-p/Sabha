@@ -9,6 +9,7 @@ import {
   type PaginatedEventsResult,
   type PaginationInput,
   type SearchEventsFilter,
+  type UpdateEventInput,
 } from "../repositories/eventRepository.js";
 
 export async function listUpcomingEvents(
@@ -22,6 +23,13 @@ export async function searchUpcomingEvents(
   pagination: PaginationInput,
 ): Promise<PaginatedEventsResult> {
   return findFilteredUpcomingEvents(filters, pagination);
+}
+
+export async function updateEvent(
+  _id: string,
+  _input: UpdateEventInput,
+): Promise<EventDto> {
+  throw new Error("Not implemented");
 }
 
 export async function createEvent(input: CreateEventInput): Promise<EventDto> {
