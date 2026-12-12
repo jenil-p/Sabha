@@ -1,6 +1,9 @@
-import { app } from "./app.js";
-import { env } from "./config/env.js";
+import { createApp } from "./app.js";
+import { loadEnv } from "./config/env.js";
 
-app.listen(env.port, () => {
-  console.log(`Server listening on port ${env.port}`);
+const config = loadEnv();
+const app = createApp();
+
+app.listen(config.port, () => {
+  console.log(`Server listening on port ${config.port}`);
 });

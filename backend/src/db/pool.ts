@@ -1,6 +1,7 @@
 import { Pool } from "pg";
-import { env } from "../config/env.js";
 
 export const pool = new Pool({
-  connectionString: env.databaseUrl,
+  connectionString:
+    process.env.DATABASE_URL ??
+    "postgres://postgres:postgres@localhost:5433/tickets_dev",
 });
