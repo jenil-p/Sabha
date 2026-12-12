@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
+import { AppError } from "../middleware/errorHandler.js";
 import {
   createEvent,
   listUpcomingEvents,
@@ -73,4 +74,8 @@ export async function list(req: Request, res: Response): Promise<void> {
   const pagination = paginationQuerySchema.parse(req.query);
   const result = await listUpcomingEvents(pagination);
   res.status(200).json(result);
+}
+
+export async function search(_req: Request, _res: Response): Promise<void> {
+  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
 }

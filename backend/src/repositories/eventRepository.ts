@@ -36,6 +36,16 @@ export interface PaginationInput {
   limit: number;
 }
 
+export interface SearchEventsFilter {
+  name?: string;
+  venue?: string;
+  category?: EventCategory;
+  from?: string;
+  to?: string;
+  minPrice?: number;
+  maxPrice?: number;
+}
+
 export interface PaginationMeta {
   page: number;
   limit: number;
@@ -107,6 +117,13 @@ export async function listUpcomingEvents(
   pagination: PaginationInput,
 ): Promise<PaginatedEventsResult> {
   return queryPaginatedUpcomingEvents([], [], pagination);
+}
+
+export async function searchUpcomingEvents(
+  _filters: SearchEventsFilter,
+  _pagination: PaginationInput,
+): Promise<PaginatedEventsResult> {
+  throw new Error("Not implemented");
 }
 
 export class DuplicateEventCodeError extends Error {
