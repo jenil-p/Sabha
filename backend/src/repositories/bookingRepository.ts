@@ -12,6 +12,38 @@ export interface BookingDto {
   cancelledAt: Date | null;
 }
 
+export interface BookingEventSummary {
+  id: string;
+  name: string;
+  venue: string;
+  startsAt: Date;
+  ticketPrice: number;
+  deleted: boolean;
+}
+
+export interface MyBookingItemDto extends BookingDto {
+  canCancel: boolean;
+  event: BookingEventSummary;
+}
+
+export interface PaginatedBookingsResult {
+  bookings: MyBookingItemDto[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export async function listBookingsByUser(
+  _userId: string,
+  _page: number,
+  _limit: number,
+): Promise<PaginatedBookingsResult> {
+  throw new Error("Not implemented");
+}
+
 export class InsufficientSeatsError extends Error {
   constructor() {
     super("Not enough seats available");

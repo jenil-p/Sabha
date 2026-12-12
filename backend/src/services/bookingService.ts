@@ -3,7 +3,16 @@ import {
   createBooking,
   InsufficientSeatsError,
   type BookingDto,
+  type PaginatedBookingsResult,
 } from "../repositories/bookingRepository.js";
+
+export async function listMyBookings(
+  _userId: string,
+  _page: number,
+  _limit: number,
+): Promise<PaginatedBookingsResult> {
+  throw new Error("Not implemented");
+}
 import {
   EventNotFoundError,
   PastEventError,
