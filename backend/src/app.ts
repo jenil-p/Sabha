@@ -8,6 +8,7 @@ export function createApp(): Express {
   loadEnv();
 
   const app = express();
+  app.disable("x-powered-by");
 
   app.use(express.json());
 
