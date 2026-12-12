@@ -1,8 +1,10 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { AppError } from "../middleware/errorHandler.js";
-import { bookEvent } from "../services/bookingService.js";
-import { assertValidEventId } from "./eventController.js";
+import { bookEvent, listMyBookings } from "../services/bookingService.js";
+import {
+  assertValidEventId,
+  paginationQuerySchema,
+} from "./eventController.js";
 
 export const bookEventSchema = z.object({
   tickets: z.number().int().min(1).max(2_147_483_647),
@@ -15,6 +17,8 @@ export async function book(req: Request, res: Response): Promise<void> {
   res.status(201).json({ booking });
 }
 
-export async function listMine(_req: Request, _res: Response): Promise<void> {
-  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
+export async function listMine(req: Request, res: Response): Promise<void> {
+  const { page, limit } = paginationQuerySchema.parse(req.query);
+  const result = await listMyBookings(req.user!.id, page, limit);
+  res.status(200).json(result);
 }

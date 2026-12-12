@@ -36,12 +36,100 @@ export interface PaginatedBookingsResult {
   };
 }
 
+interface MyBookingQueryRow {
+  total: number;
+  id: string | null;
+  user_id: string | null;
+  event_id: string | null;
+  tickets: number | null;
+  total_price: string | null;
+  status: "confirmed" | "cancelled" | null;
+  booked_at: Date | null;
+  cancelled_at: Date | null;
+  can_cancel: boolean | null;
+  event_name: string | null;
+  event_venue: string | null;
+  event_starts_at: Date | null;
+  event_ticket_price: number | null;
+  event_deleted: boolean | null;
+}
+
 export async function listBookingsByUser(
-  _userId: string,
-  _page: number,
-  _limit: number,
+  userId: string,
+  page: number,
+  limit: number,
 ): Promise<PaginatedBookingsResult> {
-  throw new Error("Not implemented");
+  const offset = (page - 1) * limit;
+  const result = await pool.query<MyBookingQueryRow>(
+    `WITH caller_bookings AS (
+       SELECT
+         b.id,
+         b.user_id,
+         b.event_id,
+         b.tickets,
+         b.total_price,
+         b.status,
+         b.booked_at,
+         b.cancelled_at,
+         (b.status = 'confirmed' AND e.deleted_at IS NULL AND e.starts_at > now()) AS can_cancel,
+         e.name AS event_name,
+         e.venue AS event_venue,
+         e.starts_at AS event_starts_at,
+         e.ticket_price AS event_ticket_price,
+         (e.deleted_at IS NOT NULL) AS event_deleted
+       FROM bookings b
+       JOIN events e ON e.id = b.event_id
+       WHERE b.user_id = $1
+     ),
+     total_count AS (
+       SELECT COUNT(*)::int AS total FROM caller_bookings
+     )
+     SELECT
+       tc.total,
+       cb.*
+     FROM total_count tc
+     LEFT JOIN LATERAL (
+       SELECT *
+       FROM caller_bookings
+       ORDER BY booked_at DESC, id DESC
+       LIMIT $2 OFFSET $3
+     ) cb ON true
+     ORDER BY cb.booked_at DESC NULLS LAST, cb.id DESC NULLS LAST`,
+    [userId, limit, offset],
+  );
+
+  const total = result.rows[0]?.total ?? 0;
+  const bookings: MyBookingItemDto[] = result.rows
+    .filter((row): row is MyBookingQueryRow & { id: string } => row.id !== null)
+    .map((row) => ({
+      id: row.id,
+      userId: row.user_id!,
+      eventId: row.event_id!,
+      tickets: Number(row.tickets),
+      totalPrice: Number(row.total_price),
+      status: row.status!,
+      bookedAt: row.booked_at!,
+      cancelledAt: row.cancelled_at,
+      canCancel: Boolean(row.can_cancel),
+      event: {
+        id: row.event_id!,
+        name: row.event_name!,
+        venue: row.event_venue!,
+        startsAt: row.event_starts_at!,
+        ticketPrice: Number(row.event_ticket_price),
+        deleted: Boolean(row.event_deleted),
+      },
+    }));
+
+  return {
+    bookings,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: total === 0 ? 0 : Math.ceil(total / limit),
+    },
+  };
 }
 
 export class InsufficientSeatsError extends Error {

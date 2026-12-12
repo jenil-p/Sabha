@@ -2,16 +2,17 @@ import { AppError } from "../middleware/errorHandler.js";
 import {
   createBooking,
   InsufficientSeatsError,
+  listBookingsByUser,
   type BookingDto,
   type PaginatedBookingsResult,
 } from "../repositories/bookingRepository.js";
 
 export async function listMyBookings(
-  _userId: string,
-  _page: number,
-  _limit: number,
+  userId: string,
+  page: number,
+  limit: number,
 ): Promise<PaginatedBookingsResult> {
-  throw new Error("Not implemented");
+  return listBookingsByUser(userId, page, limit);
 }
 import {
   EventNotFoundError,
