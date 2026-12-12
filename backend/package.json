@@ -8,7 +8,8 @@
     "start": "node dist/server.js",
     "migrate:up": "node-pg-migrate up -m migrations --database-url-var DATABASE_URL",
     "seed:admin": "node dist/db/seedAdmin.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "argon2": "^0.45.2",
@@ -24,6 +25,7 @@
     "@types/node": "^24.0.0",
     "@types/pg": "^8.15.0",
     "@types/supertest": "^6.0.2",
+    "@vitest/coverage-v8": "^3.2.7",
     "supertest": "^7.1.0",
     "typescript": "^5.8.2",
     "vitest": "^3.1.1"
