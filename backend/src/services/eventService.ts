@@ -52,6 +52,13 @@ export async function updateEvent(
   }
 }
 
+export async function addEventSeats(
+  _id: string,
+  _seats: number,
+): Promise<EventDto> {
+  throw new Error("Not implemented");
+}
+
 export async function createEvent(input: CreateEventInput): Promise<EventDto> {
   try {
     return await insertEvent(input);

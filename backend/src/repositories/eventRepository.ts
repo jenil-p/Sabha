@@ -333,3 +333,10 @@ export async function createEvent(input: CreateEventInput): Promise<EventDto> {
     throw error;
   }
 }
+
+export async function addEventSeats(
+  _id: string,
+  _seats: number,
+): Promise<EventDto> {
+  throw new Error("Not implemented");
+}

@@ -44,6 +44,10 @@ export const updateEventSchema = eventEditableFieldsSchema.extend({
   seatsAvailable: z.never().optional(),
 });
 
+export const addSeatsSchema = z.object({
+  seats: z.number().int().min(1).max(100_000),
+});
+
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -176,4 +180,8 @@ export async function update(req: Request, res: Response): Promise<void> {
   const input = updateEventSchema.parse(req.body);
   const event = await updateEvent(id, input);
   res.status(200).json({ event });
+}
+
+export async function addSeats(_req: Request, _res: Response): Promise<void> {
+  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
 }
