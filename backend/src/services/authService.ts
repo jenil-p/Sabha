@@ -14,9 +14,18 @@ export interface RegisterInput {
   password: string;
 }
 
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+
 export interface AuthResult {
   user: PublicUser;
   token: string;
+}
+
+export async function loginUser(_input: LoginInput): Promise<AuthResult> {
+  throw new Error("Not implemented");
 }
 
 function signAuthToken(user: PublicUser, jwtSecret: string): string {

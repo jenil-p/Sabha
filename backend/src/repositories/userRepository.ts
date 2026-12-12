@@ -33,6 +33,12 @@ interface UserRow {
   created_at: Date;
 }
 
+export async function findUserByEmail(
+  _email: string,
+): Promise<UserRecord | null> {
+  return null;
+}
+
 export async function createUser(input: CreateUserInput): Promise<PublicUser> {
   try {
     const result = await pool.query<UserRow>(
