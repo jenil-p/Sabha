@@ -80,7 +80,7 @@ async function insertValidEvent(overrides?: {
   const venue = overrides?.venue ?? "Main Hall";
   const category = overrides?.category ?? "music";
   const startsAt = overrides?.startsAt ?? "2027-01-15T19:00:00Z";
-  const ticketPrice = overrides?.ticketPrice ?? 49.99;
+  const ticketPrice = overrides?.ticketPrice ?? 500;
   const seatsAvailable = overrides?.seatsAvailable ?? 100;
 
   return pool.query(
@@ -110,7 +110,7 @@ describe("database schema constraints", () => {
       `INSERT INTO bookings (user_id, event_id, tickets, total_price, status)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      [user.id, event.id, 2, 99.98, "confirmed"],
+      [user.id, event.id, 2, 1000, "confirmed"],
     );
     const booking = bookingRes.rows[0];
     expect(booking.id).toBeTypeOf("string");
