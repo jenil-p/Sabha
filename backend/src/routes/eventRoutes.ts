@@ -8,7 +8,7 @@ import {
 export function createEventRouter(): Router {
   const router = Router();
   router.get("/", authenticate, list);
-  router.get("/search", search);
+  router.get("/search", authenticate, search);
   router.post("/", authenticate, requireAdmin, create);
   return router;
 }

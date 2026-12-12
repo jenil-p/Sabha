@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { AppError } from "../middleware/errorHandler.js";
 import {
   createEvent,
   listUpcomingEvents,
+  searchUpcomingEvents,
 } from "../services/eventService.js";
 
 export const EVENT_CATEGORIES = [
@@ -64,6 +64,79 @@ export const paginationQuerySchema = z.object({
   limit: parsePositiveIntQueryParam(50, 50),
 });
 
+function emptyStringToUndefined(value: unknown): unknown {
+  if (typeof value === "string" && value.trim() === "") {
+    return undefined;
+  }
+  return value;
+}
+
+function optionalPriceQueryParam() {
+  return z.preprocess(
+    emptyStringToUndefined,
+    z
+      .string()
+      .trim()
+      .regex(/^\d+$/, "Must be a non-negative integer")
+      .transform(Number)
+      .refine((n) => Number.isInteger(n) && n >= 0 && n <= 1_000_000, {
+        message: "Must be between 0 and 1000000",
+      })
+      .optional(),
+  );
+}
+
+export const searchEventsQuerySchema = paginationQuerySchema
+  .extend({
+    name: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().min(1).optional(),
+    ),
+    venue: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().min(1).optional(),
+    ),
+    category: z.preprocess(
+      emptyStringToUndefined,
+      z.enum(EVENT_CATEGORIES).optional(),
+    ),
+    from: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().datetime({ offset: true }).optional(),
+    ),
+    to: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().datetime({ offset: true }).optional(),
+    ),
+    minPrice: optionalPriceQueryParam(),
+    maxPrice: optionalPriceQueryParam(),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.minPrice !== undefined &&
+      data.maxPrice !== undefined &&
+      data.minPrice > data.maxPrice
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["minPrice"],
+        message: "minPrice cannot be greater than maxPrice",
+      });
+    }
+
+    if (
+      data.from !== undefined &&
+      data.to !== undefined &&
+      Date.parse(data.from) > Date.parse(data.to)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["from"],
+        message: "from cannot be after to",
+      });
+    }
+  });
+
 export async function create(req: Request, res: Response): Promise<void> {
   const input = createEventSchema.parse(req.body);
   const event = await createEvent(input);
@@ -76,6 +149,8 @@ export async function list(req: Request, res: Response): Promise<void> {
   res.status(200).json(result);
 }
 
-export async function search(_req: Request, _res: Response): Promise<void> {
-  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
+export async function search(req: Request, res: Response): Promise<void> {
+  const { page, limit, ...filters } = searchEventsQuerySchema.parse(req.query);
+  const result = await searchUpcomingEvents(filters, { page, limit });
+  res.status(200).json(result);
 }

@@ -119,11 +119,54 @@ export async function listUpcomingEvents(
   return queryPaginatedUpcomingEvents([], [], pagination);
 }
 
+function escapeLikePattern(value: string): string {
+  return value.replace(/[\\%_]/g, "\\$&");
+}
+
 export async function searchUpcomingEvents(
-  _filters: SearchEventsFilter,
-  _pagination: PaginationInput,
+  filters: SearchEventsFilter,
+  pagination: PaginationInput,
 ): Promise<PaginatedEventsResult> {
-  throw new Error("Not implemented");
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+
+  const addCondition = (
+    sqlTemplate: (paramIndex: number) => string,
+    value: unknown,
+  ): void => {
+    params.push(value);
+    conditions.push(sqlTemplate(params.length));
+  };
+
+  if (filters.name !== undefined) {
+    addCondition(
+      (idx) => `name ILIKE $${idx} ESCAPE '\\'`,
+      `%${escapeLikePattern(filters.name)}%`,
+    );
+  }
+  if (filters.venue !== undefined) {
+    addCondition(
+      (idx) => `venue ILIKE $${idx} ESCAPE '\\'`,
+      `%${escapeLikePattern(filters.venue)}%`,
+    );
+  }
+  if (filters.category !== undefined) {
+    addCondition((idx) => `category = $${idx}`, filters.category);
+  }
+  if (filters.from !== undefined) {
+    addCondition((idx) => `starts_at >= $${idx}`, filters.from);
+  }
+  if (filters.to !== undefined) {
+    addCondition((idx) => `starts_at <= $${idx}`, filters.to);
+  }
+  if (filters.minPrice !== undefined) {
+    addCondition((idx) => `ticket_price >= $${idx}`, filters.minPrice);
+  }
+  if (filters.maxPrice !== undefined) {
+    addCondition((idx) => `ticket_price <= $${idx}`, filters.maxPrice);
+  }
+
+  return queryPaginatedUpcomingEvents(conditions, params, pagination);
 }
 
 export class DuplicateEventCodeError extends Error {

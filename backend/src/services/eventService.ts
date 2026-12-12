@@ -3,6 +3,7 @@ import {
   createEvent as insertEvent,
   DuplicateEventCodeError,
   listUpcomingEvents as findUpcomingEvents,
+  searchUpcomingEvents as findFilteredUpcomingEvents,
   type CreateEventInput,
   type EventDto,
   type PaginatedEventsResult,
@@ -17,10 +18,10 @@ export async function listUpcomingEvents(
 }
 
 export async function searchUpcomingEvents(
-  _filters: SearchEventsFilter,
-  _pagination: PaginationInput,
+  filters: SearchEventsFilter,
+  pagination: PaginationInput,
 ): Promise<PaginatedEventsResult> {
-  throw new Error("Not implemented");
+  return findFilteredUpcomingEvents(filters, pagination);
 }
 
 export async function createEvent(input: CreateEventInput): Promise<EventDto> {
