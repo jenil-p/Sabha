@@ -132,9 +132,34 @@ export async function listBookingsByUser(
   };
 }
 
+export async function cancelBooking(
+  _bookingId: string,
+  _userId: string,
+): Promise<BookingDto> {
+  throw new Error("Not implemented");
+}
+
 export class InsufficientSeatsError extends Error {
   constructor() {
     super("Not enough seats available");
+  }
+}
+
+export class BookingNotFoundError extends Error {
+  constructor() {
+    super("Booking not found");
+  }
+}
+
+export class ForbiddenBookingAccessError extends Error {
+  constructor() {
+    super("You do not have permission to access this booking");
+  }
+}
+
+export class BookingAlreadyCancelledError extends Error {
+  constructor() {
+    super("Booking is already cancelled");
   }
 }
 

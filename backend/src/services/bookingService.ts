@@ -14,6 +14,13 @@ export async function listMyBookings(
 ): Promise<PaginatedBookingsResult> {
   return listBookingsByUser(userId, page, limit);
 }
+
+export async function cancelBooking(
+  _bookingId: string,
+  _userId: string,
+): Promise<BookingDto> {
+  throw new Error("Not implemented");
+}
 import {
   EventNotFoundError,
   PastEventError,

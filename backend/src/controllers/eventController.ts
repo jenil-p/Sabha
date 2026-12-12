@@ -53,11 +53,19 @@ export const addSeatsSchema = z.object({
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function assertValidEventId(id: string | string[] | undefined): string {
+export function assertValidUuid(
+  id: string | string[] | undefined,
+  code: string,
+  message: string,
+): string {
   if (typeof id !== "string" || !UUID_REGEX.test(id)) {
-    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+    throw new AppError(404, code, message);
   }
   return id;
+}
+
+export function assertValidEventId(id: string | string[] | undefined): string {
+  return assertValidUuid(id, "EVENT_NOT_FOUND", "Event not found");
 }
 
 function parsePositiveIntQueryParam(defaultValue: number, max?: number) {
