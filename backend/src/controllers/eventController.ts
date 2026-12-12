@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { z } from "zod";
 import { AppError } from "../middleware/errorHandler.js";
 import {
+  addEventSeats,
   createEvent,
   listUpcomingEvents,
   searchUpcomingEvents,
@@ -182,6 +183,9 @@ export async function update(req: Request, res: Response): Promise<void> {
   res.status(200).json({ event });
 }
 
-export async function addSeats(_req: Request, _res: Response): Promise<void> {
-  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
+export async function addSeats(req: Request, res: Response): Promise<void> {
+  const id = assertValidEventId(req.params.id);
+  const { seats } = addSeatsSchema.parse(req.body);
+  const event = await addEventSeats(id, seats);
+  res.status(200).json({ event });
 }

@@ -335,8 +335,24 @@ export async function createEvent(input: CreateEventInput): Promise<EventDto> {
 }
 
 export async function addEventSeats(
-  _id: string,
-  _seats: number,
+  id: string,
+  seats: number,
 ): Promise<EventDto> {
-  throw new Error("Not implemented");
+  const result = await pool.query<EventRow>(
+    `UPDATE events
+     SET
+       seats_available = seats_available + $1,
+       updated_at = now()
+     WHERE id = $2
+       AND deleted_at IS NULL
+       AND starts_at > now()
+     RETURNING ${EVENT_RETURNING_COLUMNS}`,
+    [seats, id],
+  );
+
+  if (result.rows.length === 0) {
+    return await resolveMissingOrPastEvent(id);
+  }
+
+  return mapEventRow(result.rows[0]);
 }

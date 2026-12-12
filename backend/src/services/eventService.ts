@@ -1,5 +1,6 @@
 import { AppError } from "../middleware/errorHandler.js";
 import {
+  addEventSeats as incrementEventSeats,
   createEvent as insertEvent,
   DuplicateEventCodeError,
   EventNotFoundError,
@@ -28,6 +29,23 @@ export async function searchUpcomingEvents(
   return findFilteredUpcomingEvents(filters, pagination);
 }
 
+function handleEventMutationError(error: unknown): never {
+  if (error instanceof DuplicateEventCodeError) {
+    throw new AppError(
+      409,
+      "EVENT_CODE_ALREADY_EXISTS",
+      "Event code already exists",
+    );
+  }
+  if (error instanceof EventNotFoundError) {
+    throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
+  }
+  if (error instanceof PastEventError) {
+    throw new AppError(409, "EVENT_IN_PAST", "Cannot modify a past event");
+  }
+  throw error;
+}
+
 export async function updateEvent(
   id: string,
   input: UpdateEventInput,
@@ -35,28 +53,19 @@ export async function updateEvent(
   try {
     return await modifyEvent(id, input);
   } catch (error) {
-    if (error instanceof DuplicateEventCodeError) {
-      throw new AppError(
-        409,
-        "EVENT_CODE_ALREADY_EXISTS",
-        "Event code already exists",
-      );
-    }
-    if (error instanceof EventNotFoundError) {
-      throw new AppError(404, "EVENT_NOT_FOUND", "Event not found");
-    }
-    if (error instanceof PastEventError) {
-      throw new AppError(409, "EVENT_IN_PAST", "Cannot modify a past event");
-    }
-    throw error;
+    return handleEventMutationError(error);
   }
 }
 
 export async function addEventSeats(
-  _id: string,
-  _seats: number,
+  id: string,
+  seats: number,
 ): Promise<EventDto> {
-  throw new Error("Not implemented");
+  try {
+    return await incrementEventSeats(id, seats);
+  } catch (error) {
+    return handleEventMutationError(error);
+  }
 }
 
 export async function createEvent(input: CreateEventInput): Promise<EventDto> {
