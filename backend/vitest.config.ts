@@ -4,5 +4,10 @@ export default defineConfig({
   test: {
     globalSetup: ["./tests/globalSetup.ts"],
     fileParallelism: false,
+    env: {
+      DATABASE_URL:
+        process.env.TEST_DATABASE_URL ??
+        "postgres://postgres:postgres@localhost:5433/tickets_test",
+    },
   },
 });

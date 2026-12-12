@@ -2,6 +2,7 @@ import express, { type Express } from "express";
 import { loadEnv } from "./config/env.js";
 import { pool } from "./db/pool.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { createAuthRouter } from "./routes/authRoutes.js";
 
 export function createApp(): Express {
   loadEnv();
@@ -14,6 +15,8 @@ export function createApp(): Express {
     await pool.query("SELECT 1");
     res.status(200).json({ status: "ok" });
   });
+
+  app.use("/api/auth", createAuthRouter());
 
   app.use(notFoundHandler);
   app.use(errorHandler);
