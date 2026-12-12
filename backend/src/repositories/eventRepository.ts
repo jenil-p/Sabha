@@ -356,3 +356,7 @@ export async function addEventSeats(
 
   return mapEventRow(result.rows[0]);
 }
+
+export async function deleteEvent(_id: string): Promise<void> {
+  throw new Error("Not implemented");
+}

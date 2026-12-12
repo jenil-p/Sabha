@@ -189,3 +189,7 @@ export async function addSeats(req: Request, res: Response): Promise<void> {
   const event = await addEventSeats(id, seats);
   res.status(200).json({ event });
 }
+
+export async function remove(_req: Request, _res: Response): Promise<void> {
+  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
+}

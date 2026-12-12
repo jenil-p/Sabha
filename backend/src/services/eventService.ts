@@ -68,6 +68,10 @@ export async function addEventSeats(
   }
 }
 
+export async function deleteEvent(_id: string): Promise<void> {
+  throw new Error("Not implemented");
+}
+
 export async function createEvent(input: CreateEventInput): Promise<EventDto> {
   try {
     return await insertEvent(input);

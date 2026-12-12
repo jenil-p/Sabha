@@ -3,6 +3,7 @@ import {
   addSeats,
   create,
   list,
+  remove,
   search,
   update,
 } from "../controllers/eventController.js";
@@ -18,5 +19,6 @@ export function createEventRouter(): Router {
   router.post("/", authenticate, requireAdmin, create);
   router.put("/:id", authenticate, requireAdmin, update);
   router.post("/:id/add-seats", authenticate, requireAdmin, addSeats);
+  router.delete("/:id", remove);
   return router;
 }
