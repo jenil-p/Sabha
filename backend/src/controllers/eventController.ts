@@ -1,7 +1,9 @@
 import type { Request, Response } from "express";
 import { z } from "zod";
-import { AppError } from "../middleware/errorHandler.js";
-import { createEvent } from "../services/eventService.js";
+import {
+  createEvent,
+  listUpcomingEvents,
+} from "../services/eventService.js";
 
 export const EVENT_CATEGORIES = [
   "concert",
@@ -67,6 +69,8 @@ export async function create(req: Request, res: Response): Promise<void> {
   res.status(201).json({ event });
 }
 
-export async function list(_req: Request, _res: Response): Promise<void> {
-  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
+export async function list(req: Request, res: Response): Promise<void> {
+  const pagination = paginationQuerySchema.parse(req.query);
+  const result = await listUpcomingEvents(pagination);
+  res.status(200).json(result);
 }

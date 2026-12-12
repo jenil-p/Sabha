@@ -65,10 +65,48 @@ export function buildPaginatedEventsResult(
   };
 }
 
-export async function listUpcomingEvents(
-  _pagination: PaginationInput,
+export async function queryPaginatedUpcomingEvents(
+  extraConditions: string[],
+  params: unknown[],
+  pagination: PaginationInput,
 ): Promise<PaginatedEventsResult> {
-  throw new Error("Not implemented");
+  const conditions = ["deleted_at IS NULL", "starts_at > now()", ...extraConditions];
+  const whereClause = conditions.join(" AND ");
+
+  const countResult = await pool.query<{ total: number }>(
+    `SELECT COUNT(*)::int AS total
+     FROM events
+     WHERE ${whereClause}`,
+    params,
+  );
+  const total = countResult.rows[0]?.total ?? 0;
+
+  const offset = (pagination.page - 1) * pagination.limit;
+  const limitParamIndex = params.length + 1;
+  const offsetParamIndex = params.length + 2;
+
+  const rowsResult = await pool.query<EventRow>(
+    `SELECT ${EVENT_RETURNING_COLUMNS}
+     FROM events
+     WHERE ${whereClause}
+     ORDER BY starts_at ASC, id ASC
+     LIMIT $${limitParamIndex} OFFSET $${offsetParamIndex}`,
+    [...params, pagination.limit, offset],
+  );
+
+  const events = rowsResult.rows.map(mapEventRow);
+  return buildPaginatedEventsResult(
+    events,
+    pagination.page,
+    pagination.limit,
+    total,
+  );
+}
+
+export async function listUpcomingEvents(
+  pagination: PaginationInput,
+): Promise<PaginatedEventsResult> {
+  return queryPaginatedUpcomingEvents([], [], pagination);
 }
 
 export class DuplicateEventCodeError extends Error {

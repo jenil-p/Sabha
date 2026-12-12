@@ -7,7 +7,7 @@ import {
 
 export function createEventRouter(): Router {
   const router = Router();
-  router.get("/", list);
+  router.get("/", authenticate, list);
   router.post("/", authenticate, requireAdmin, create);
   return router;
 }

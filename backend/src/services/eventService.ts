@@ -2,6 +2,7 @@ import { AppError } from "../middleware/errorHandler.js";
 import {
   createEvent as insertEvent,
   DuplicateEventCodeError,
+  listUpcomingEvents as findUpcomingEvents,
   type CreateEventInput,
   type EventDto,
   type PaginatedEventsResult,
@@ -9,9 +10,9 @@ import {
 } from "../repositories/eventRepository.js";
 
 export async function listUpcomingEvents(
-  _pagination: PaginationInput,
+  pagination: PaginationInput,
 ): Promise<PaginatedEventsResult> {
-  throw new Error("Not implemented");
+  return findUpcomingEvents(pagination);
 }
 
 export async function createEvent(input: CreateEventInput): Promise<EventDto> {
