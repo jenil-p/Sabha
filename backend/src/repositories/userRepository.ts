@@ -60,19 +60,16 @@ export async function findUserByEmail(
   };
 }
 
-export async function createAdminUser(
-  _input: CreateUserInput,
+async function insertUser(
+  input: CreateUserInput,
+  role: "user" | "admin",
 ): Promise<PublicUser> {
-  throw new Error("Not implemented");
-}
-
-export async function createUser(input: CreateUserInput): Promise<PublicUser> {
   try {
     const result = await pool.query<UserRow>(
-      `INSERT INTO users (name, email, password_hash)
-       VALUES ($1, $2, $3)
+      `INSERT INTO users (name, email, password_hash, role)
+       VALUES ($1, $2, $3, $4)
        RETURNING id, name, email, role, created_at`,
-      [input.name, input.email, input.passwordHash],
+      [input.name, input.email, input.passwordHash, role],
     );
     const row = result.rows[0];
     return {
@@ -92,4 +89,14 @@ export async function createUser(input: CreateUserInput): Promise<PublicUser> {
     }
     throw error;
   }
+}
+
+export async function createAdminUser(
+  input: CreateUserInput,
+): Promise<PublicUser> {
+  return insertUser(input, "admin");
+}
+
+export async function createUser(input: CreateUserInput): Promise<PublicUser> {
+  return insertUser(input, "user");
 }
