@@ -5,6 +5,7 @@ import {
   createEvent,
   listUpcomingEvents,
   searchUpcomingEvents,
+  updateEvent,
 } from "../services/eventService.js";
 
 export const EVENT_CATEGORIES = [
@@ -170,6 +171,9 @@ export async function search(req: Request, res: Response): Promise<void> {
   res.status(200).json(result);
 }
 
-export async function update(_req: Request, _res: Response): Promise<void> {
-  throw new AppError(501, "NOT_IMPLEMENTED", "Not implemented");
+export async function update(req: Request, res: Response): Promise<void> {
+  const id = assertValidEventId(req.params.id);
+  const input = updateEventSchema.parse(req.body);
+  const event = await updateEvent(id, input);
+  res.status(200).json({ event });
 }

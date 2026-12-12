@@ -183,11 +183,71 @@ export async function searchUpcomingEvents(
   return queryPaginatedUpcomingEvents(conditions, params, pagination);
 }
 
+export async function resolveMissingOrPastEvent(id: string): Promise<never> {
+  const existing = await pool.query<{
+    deleted_at: Date | null;
+    is_past: boolean;
+  }>(
+    `SELECT deleted_at, (starts_at <= now()) AS is_past
+     FROM events
+     WHERE id = $1`,
+    [id],
+  );
+  const row = existing.rows[0];
+  if (!row || row.deleted_at !== null) {
+    throw new EventNotFoundError();
+  }
+  if (row.is_past) {
+    throw new PastEventError();
+  }
+  throw new EventNotFoundError();
+}
+
 export async function updateEvent(
-  _id: string,
-  _input: UpdateEventInput,
+  id: string,
+  input: UpdateEventInput,
 ): Promise<EventDto> {
-  throw new Error("Not implemented");
+  try {
+    const result = await pool.query<EventRow>(
+      `UPDATE events
+       SET
+         event_code = $1,
+         name = $2,
+         venue = $3,
+         category = $4,
+         starts_at = $5,
+         ticket_price = $6,
+         updated_at = now()
+       WHERE id = $7
+         AND deleted_at IS NULL
+         AND starts_at > now()
+       RETURNING ${EVENT_RETURNING_COLUMNS}`,
+      [
+        input.eventCode,
+        input.name,
+        input.venue,
+        input.category,
+        input.startsAt,
+        input.ticketPrice,
+        id,
+      ],
+    );
+
+    if (result.rows.length === 0) {
+      return await resolveMissingOrPastEvent(id);
+    }
+
+    return mapEventRow(result.rows[0]);
+  } catch (error) {
+    if (
+      error instanceof DatabaseError &&
+      error.code === "23505" &&
+      error.constraint === "events_event_code_unique"
+    ) {
+      throw new DuplicateEventCodeError();
+    }
+    throw error;
+  }
 }
 
 export class DuplicateEventCodeError extends Error {
