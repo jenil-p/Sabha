@@ -1,12 +1,59 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { buildLoginRedirectUrl } from "@/lib/redirect";
 
-export function ProtectedRoute({
-  children: _children,
-}: {
+interface ProtectedRouteProps {
   children: ReactNode;
   requireAdmin?: boolean;
-}) {
-  return null;
+}
+
+function ProtectedRouteInner({
+  children,
+  requireAdmin = false,
+}: ProtectedRouteProps) {
+  const { user, token, isHydrated } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const search = searchParams.toString();
+  const isAuthenticated = Boolean(token && user);
+  const hasRequiredRole = !requireAdmin || user?.role === "admin";
+
+  useEffect(() => {
+    if (!isHydrated) {
+      return;
+    }
+
+    if (!isAuthenticated) {
+      router.replace(buildLoginRedirectUrl(pathname || "/", search));
+      return;
+    }
+
+    if (!hasRequiredRole) {
+      router.replace("/events");
+    }
+  }, [hasRequiredRole, isAuthenticated, isHydrated, pathname, router, search]);
+
+  if (!isHydrated || !isAuthenticated || !hasRequiredRole) {
+    return null;
+  }
+
+  return <>{children}</>;
+}
+
+export function ProtectedRoute({
+  children,
+  requireAdmin = false,
+}: ProtectedRouteProps) {
+  return (
+    <Suspense fallback={null}>
+      <ProtectedRouteInner requireAdmin={requireAdmin}>
+        {children}
+      </ProtectedRouteInner>
+    </Suspense>
+  );
 }

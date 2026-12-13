@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { ApiError, listMyBookings } from "@/lib/api";
 import { AuthProvider } from "@/context/AuthContext";
 import LoginPage from "@/app/login/page";
 import RegisterPage from "@/app/register/page";
@@ -11,14 +12,15 @@ import EventsPlaceholderPage from "@/app/events/page";
 
 const replaceMock = vi.fn();
 const pushMock = vi.fn();
+const routerMock = {
+  replace: replaceMock,
+  push: pushMock,
+};
 let currentPathname = "/events";
 let currentSearch = "";
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({
-    replace: replaceMock,
-    push: pushMock,
-  }),
+  useRouter: () => routerMock,
   usePathname: () => currentPathname,
   useSearchParams: () => new URLSearchParams(currentSearch),
 }));
@@ -342,5 +344,68 @@ describe("Auth state, forms, navigation and route protection", () => {
       expect(replaceMock).toHaveBeenCalledWith("/events");
     });
     expect(screen.queryByText("Admin only panel")).not.toBeInTheDocument();
+  });
+
+  it("clears session and redirects to /login when a non-login call returns 401", async () => {
+    currentPathname = "/events";
+    localStorage.setItem("sabha_token", "expired-token");
+    localStorage.setItem(
+      "sabha_user",
+      JSON.stringify({
+        id: "u1",
+        name: "Asha Rao",
+        email: "asha@example.com",
+        role: "user",
+        createdAt: "2026-12-01T00:00:00.000Z",
+      }),
+    );
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValueOnce(
+        jsonResponse(
+          {
+            error: {
+              code: "UNAUTHORIZED",
+              message: "Token expired",
+              details: null,
+            },
+          },
+          401,
+        ),
+      ),
+    );
+
+    function SessionConsumer() {
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            void listMyBookings().catch((err) => {
+              if (!(err instanceof ApiError)) throw err;
+            });
+          }}
+        >
+          Trigger expired request
+        </button>
+      );
+    }
+
+    const user = userEvent.setup();
+    render(
+      <AuthProvider>
+        <SessionConsumer />
+      </AuthProvider>,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: /trigger expired request/i }),
+    );
+
+    await waitFor(() => {
+      expect(replaceMock).toHaveBeenCalledWith("/login?next=%2Fevents");
+    });
+    expect(localStorage.getItem("sabha_token")).toBeNull();
+    expect(localStorage.getItem("sabha_user")).toBeNull();
   });
 });

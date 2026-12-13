@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 
 const bricolage = localFont({
@@ -45,7 +46,9 @@ export default function RootLayout({
       lang="en"
       className={`${bricolage.variable} ${jakarta.variable} ${jetbrains.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <AuthProvider>{children}</AuthProvider>
+      </body>
     </html>
   );
 }
