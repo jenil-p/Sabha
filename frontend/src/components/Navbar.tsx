@@ -60,6 +60,20 @@ export function Navbar({ variant = "cream" }: NavbarProps) {
               >
                 My Bookings
               </Link>
+              {user.role === "admin" ? (
+                <Link
+                  href="/admin"
+                  className={pathname === "/admin" ? activeLink : linkBase}
+                >
+                  Admin
+                </Link>
+              ) : null}
+              <span
+                aria-hidden="true"
+                className={`hidden md:inline-block h-4 w-px ${
+                  isForest ? "bg-cream/25" : "bg-forest/20"
+                }`}
+              />
               <span
                 className={`hidden md:inline text-sm ${
                   isForest ? "text-cream/85" : "text-forest"

@@ -71,13 +71,45 @@ export function formatIstDateTime(isoString: string): string {
   return `${day} ${month} ${year} · ${hour}:${minute} IST`;
 }
 
-export function isoToIstDateAndTime(_isoString: string): {
+const istFormPartsFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: IST_TIMEZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+export function isoToIstDateAndTime(isoString: string): {
   date: string;
   time: string;
 } {
-  return { date: "", time: "" };
+  const parsed = new Date(isoString);
+  if (Number.isNaN(parsed.getTime())) {
+    return { date: "", time: "" };
+  }
+
+  const parts = istFormPartsFormatter.formatToParts(parsed);
+  const byType: Record<string, string> = {};
+  for (const part of parts) {
+    byType[part.type] = part.value;
+  }
+
+  return {
+    date: `${byType.year ?? ""}-${byType.month ?? ""}-${byType.day ?? ""}`,
+    time: `${byType.hour ?? ""}:${byType.minute ?? ""}`,
+  };
 }
 
-export function istDateAndTimeToIso(_date: string, _time: string): string {
-  return "";
+export function istDateAndTimeToIso(date: string, time: string): string {
+  const trimmedDate = date.trim();
+  const trimmedTime = time.trim();
+  if (
+    !isValidCalendarDate(trimmedDate) ||
+    !/^([01]\d|2[0-3]):([0-5]\d)$/.test(trimmedTime)
+  ) {
+    return "";
+  }
+  return `${trimmedDate}T${trimmedTime}:00+05:30`;
 }

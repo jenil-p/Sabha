@@ -27,6 +27,7 @@ export interface AuthContextValue {
   user: PublicUser | null;
   token: string | null;
   isHydrated: boolean;
+  isSigningOut: boolean;
   loginUser: (input: { email: string; password: string }) => Promise<void>;
   registerUser: (input: {
     name: string;
@@ -67,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<PublicUser | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   const tokenRef = useRef<string | null>(null);
   const routerRef = useRef(router);
@@ -99,9 +101,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(() => {
+    setIsSigningOut(true);
     clearSession();
     routerRef.current.push("/");
   }, [clearSession]);
+
+  useEffect(() => {
+    if (isSigningOut && pathname === "/") {
+      setIsSigningOut(false);
+    }
+  }, [isSigningOut, pathname]);
 
   const handleUnauthorized = useCallback(() => {
     clearSession();
@@ -136,6 +145,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginUser = useCallback(
     async (input: { email: string; password: string }) => {
+      setIsSigningOut(false);
       const result = await apiLogin(input);
       persistSession(result);
     },
@@ -144,6 +154,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registerUser = useCallback(
     async (input: { name: string; email: string; password: string }) => {
+      setIsSigningOut(false);
       const result = await apiRegister(input);
       persistSession(result);
     },
@@ -155,11 +166,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       token,
       isHydrated,
+      isSigningOut,
       loginUser,
       registerUser,
       signOut,
     }),
-    [user, token, isHydrated, loginUser, registerUser, signOut],
+    [user, token, isHydrated, isSigningOut, loginUser, registerUser, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

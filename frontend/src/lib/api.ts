@@ -205,25 +205,42 @@ export async function cancelBooking(
 }
 
 export async function createEvent(
-  _input: CreateEventPayload,
+  input: CreateEventPayload,
 ): Promise<{ event: EventDto }> {
-  throw new Error("Not implemented");
+  return request<{ event: EventDto }>("/api/events", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 }
 
 export async function updateEvent(
-  _eventId: string,
-  _input: UpdateEventPayload,
+  eventId: string,
+  input: UpdateEventPayload,
 ): Promise<{ event: EventDto }> {
-  throw new Error("Not implemented");
+  return request<{ event: EventDto }>(
+    `/api/events/${encodeURIComponent(eventId)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(input),
+    },
+  );
 }
 
 export async function addEventSeats(
-  _eventId: string,
-  _seats: number,
+  eventId: string,
+  seats: number,
 ): Promise<{ event: EventDto }> {
-  throw new Error("Not implemented");
+  return request<{ event: EventDto }>(
+    `/api/events/${encodeURIComponent(eventId)}/add-seats`,
+    {
+      method: "POST",
+      body: JSON.stringify({ seats }),
+    },
+  );
 }
 
-export async function deleteEvent(_eventId: string): Promise<void> {
-  throw new Error("Not implemented");
+export async function deleteEvent(eventId: string): Promise<void> {
+  await request<unknown>(`/api/events/${encodeURIComponent(eventId)}`, {
+    method: "DELETE",
+  });
 }

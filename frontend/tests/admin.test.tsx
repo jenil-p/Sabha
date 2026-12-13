@@ -129,10 +129,11 @@ describe("Admin visibility and management behaviour", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("link", { name: /^admin$/i })).toHaveAttribute(
-        "href",
-        "/admin",
-      );
+      const adminLinks = screen.getAllByRole("link", { name: /^admin$/i });
+      expect(adminLinks.length).toBeGreaterThanOrEqual(1);
+      for (const link of adminLinks) {
+        expect(link).toHaveAttribute("href", "/admin");
+      }
     });
     expect(
       screen.getByRole("button", { name: /create event/i }),

@@ -14,7 +14,7 @@ function ProtectedRouteInner({
   children,
   requireAdmin = false,
 }: ProtectedRouteProps) {
-  const { user, token, isHydrated } = useAuth();
+  const { user, token, isHydrated, isSigningOut } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -24,7 +24,7 @@ function ProtectedRouteInner({
   const hasRequiredRole = !requireAdmin || user?.role === "admin";
 
   useEffect(() => {
-    if (!isHydrated) {
+    if (!isHydrated || isSigningOut) {
       return;
     }
 
@@ -36,9 +36,17 @@ function ProtectedRouteInner({
     if (!hasRequiredRole) {
       router.replace("/events");
     }
-  }, [hasRequiredRole, isAuthenticated, isHydrated, pathname, router, search]);
+  }, [
+    hasRequiredRole,
+    isAuthenticated,
+    isHydrated,
+    isSigningOut,
+    pathname,
+    router,
+    search,
+  ]);
 
-  if (!isHydrated || !isAuthenticated || !hasRequiredRole) {
+  if (!isHydrated || isSigningOut || !isAuthenticated || !hasRequiredRole) {
     return null;
   }
 
