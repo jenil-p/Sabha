@@ -31,6 +31,23 @@ describe("error handling and app/server split", () => {
     expect(() => createApp()).toThrow(/JWT_SECRET/);
   });
 
+  it("fails at startup in production when DATABASE_URL is missing or blank", () => {
+    expect(() =>
+      loadEnv({
+        NODE_ENV: "production",
+        JWT_SECRET: "prod-jwt-secret",
+      } as NodeJS.ProcessEnv),
+    ).toThrow(/DATABASE_URL/);
+
+    expect(() =>
+      loadEnv({
+        NODE_ENV: "production",
+        JWT_SECRET: "prod-jwt-secret",
+        DATABASE_URL: "   ",
+      } as NodeJS.ProcessEnv),
+    ).toThrow(/DATABASE_URL/);
+  });
+
   it("returns 404 with standard error format for unknown routes", async () => {
     const app = createApp();
 

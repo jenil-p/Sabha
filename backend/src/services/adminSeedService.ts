@@ -29,6 +29,12 @@ export async function seedAdmin(options: SeedAdminOptions = {}): Promise<void> {
   const hasPassword = rawPassword !== undefined && rawPassword.length > 0;
 
   if (!hasEmail && !hasPassword) {
+    if (env.NODE_ENV === "production") {
+      throw new Error(
+        "ADMIN_EMAIL and ADMIN_PASSWORD are required in production",
+      );
+    }
+
     logger.warn(
       "Admin seed skipped: ADMIN_EMAIL and ADMIN_PASSWORD are not set",
     );

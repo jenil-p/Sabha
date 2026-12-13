@@ -24,6 +24,10 @@ On startup, `backend` runs SQL migrations and seeds an initial admin account usi
 - **Email**: `admin@example.com`
 - **Password**: `local-dev-admin-password`
 
+## Production Deployment
+
+For production deployment with [docker-compose.prod.yml](docker-compose.prod.yml), [Caddyfile](Caddyfile), and [.env.production.example](.env.production.example) (automatic HTTPS via Caddy, internal-only `db`/`backend`/`frontend`, and required secrets without local defaults), see [docs/deployment.md](docs/deployment.md).
+
 ## Running Tests on a Fresh Clone
 
 ### Backend Tests & Coverage (`tickets_test`)
@@ -89,7 +93,7 @@ All errors follow `{ "error": { "code", "message", "details" } }`. Authenticated
 ## Test Report
 
 See [docs/test-report.md](docs/test-report.md) for full test execution logs and `@vitest/coverage-v8` metrics:
-- **Backend**: `16` test files, `115` tests passing (`97.12%` statements, `91.9%` branches, `98.73%` functions, `97.12%` lines).
+- **Backend**: `16` test files, `117` tests passing (`97.15%` statements, `92.15%` branches, `98.73%` functions, `97.15%` lines).
 - **Frontend**: `8` test files, `40` tests passing, strict `tsc --noEmit` passing, production `next build` passing.
 
 ## Screenshots

@@ -200,6 +200,22 @@ describe("admin seed", () => {
     expect(countRes.rows[0]?.count).toBe(0);
   });
 
+  it("exits with code 1 and closes the pool in production when admin credentials are missing", async () => {
+    const { logger } = createSpyLogger();
+    const mockPool = { end: vi.fn(async () => {}) };
+
+    const exitCode = await runSeedCli(
+      { NODE_ENV: "production" },
+      logger,
+      mockPool,
+    );
+
+    expect(exitCode).toBe(1);
+    expect(logger.error).toHaveBeenCalledTimes(1);
+    expect(logger.warn).not.toHaveBeenCalled();
+    expect(mockPool.end).toHaveBeenCalledTimes(1);
+  });
+
   it("exits with code 1, logs an error without password, and closes the pool when only one variable is set or validation fails", async () => {
     const invalidCases: Array<{
       env: NodeJS.ProcessEnv;
