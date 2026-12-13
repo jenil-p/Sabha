@@ -2,6 +2,8 @@
 
 Sabha is a full-stack Event Ticket Booking System built with strict TypeScript, Express 5, raw `pg` against PostgreSQL 17, and a Next.js App Router single-page frontend styled with Tailwind CSS.
 
+Live demo: https://16-4-157-220.sslip.io
+
 ## Quick Start (Fresh Clone)
 
 Run the entire stack (PostgreSQL 17, Express API, migrations, idempotent admin seed, and Next.js frontend) with one command:
