@@ -7,3 +7,7 @@ coverage/
 .env.*
 !.env.example
 *.log
+.agents/
+skills-lock.json
+.superdesign/*
+!.superdesign/design-system.md
