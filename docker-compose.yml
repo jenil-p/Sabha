@@ -32,5 +32,18 @@ services:
     ports:
       - "${PORT:-3000}:3000"
 
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-http://backend:3000}
+    depends_on:
+      - backend
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      BACKEND_INTERNAL_URL: ${BACKEND_INTERNAL_URL:-http://backend:3000}
+    ports:
+      - "${FRONTEND_PORT:-3001}:3001"
+
 volumes:
   postgres_data:
