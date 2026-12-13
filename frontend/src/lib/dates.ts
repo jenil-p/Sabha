@@ -70,3 +70,14 @@ export function formatIstDateTime(isoString: string): string {
 
   return `${day} ${month} ${year} · ${hour}:${minute} IST`;
 }
+
+export function isoToIstDateAndTime(_isoString: string): {
+  date: string;
+  time: string;
+} {
+  return { date: "", time: "" };
+}
+
+export function istDateAndTimeToIso(_date: string, _time: string): string {
+  return "";
+}

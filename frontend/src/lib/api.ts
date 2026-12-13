@@ -3,8 +3,11 @@ import type {
   AuthResponse,
   BookingDto,
   BookingsListResponse,
+  CreateEventPayload,
+  EventDto,
   EventSearchParams,
   EventsListResponse,
+  UpdateEventPayload,
 } from "./types";
 
 export class ApiError extends Error {
@@ -199,4 +202,28 @@ export async function cancelBooking(
       method: "POST",
     },
   );
+}
+
+export async function createEvent(
+  _input: CreateEventPayload,
+): Promise<{ event: EventDto }> {
+  throw new Error("Not implemented");
+}
+
+export async function updateEvent(
+  _eventId: string,
+  _input: UpdateEventPayload,
+): Promise<{ event: EventDto }> {
+  throw new Error("Not implemented");
+}
+
+export async function addEventSeats(
+  _eventId: string,
+  _seats: number,
+): Promise<{ event: EventDto }> {
+  throw new Error("Not implemented");
+}
+
+export async function deleteEvent(_eventId: string): Promise<void> {
+  throw new Error("Not implemented");
 }

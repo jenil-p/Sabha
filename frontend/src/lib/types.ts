@@ -96,3 +96,15 @@ export interface ApiErrorEnvelope {
     details: unknown;
   };
 }
+
+export interface CreateEventPayload {
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  startsAt: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
+export type UpdateEventPayload = Omit<CreateEventPayload, "seatsAvailable">;
