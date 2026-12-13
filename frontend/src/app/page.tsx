@@ -1,23 +1,25 @@
 "use client";
 
-import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { CategoryGrid } from "@/components/landing/CategoryGrid";
+import { CategoryMarquee } from "@/components/landing/CategoryMarquee";
+import { ClosingCta } from "@/components/landing/ClosingCta";
+import { HeroSection } from "@/components/landing/HeroSection";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { StatementBand } from "@/components/landing/StatementBand";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-forest text-cream flex flex-col">
+    <div className="min-h-screen bg-cream text-forest flex flex-col overflow-x-hidden">
       <Navbar variant="forest" />
-      <main className="flex-1 flex flex-col items-center justify-center px-5 py-20 text-center">
-        <h1 className="font-display text-5xl sm:text-7xl leading-[0.95] mb-6">
-          Evenings worth keeping a seat for
-        </h1>
-        <Link
-          href="/events"
-          className="rounded-full bg-lime text-forest px-8 py-4 text-sm font-semibold no-underline hover:opacity-90 transition-opacity"
-        >
-          Browse events
-        </Link>
+      <main>
+        <HeroSection />
+        <CategoryMarquee />
+        <CategoryGrid />
+        <HowItWorks />
+        <StatementBand />
+        <ClosingCta />
       </main>
       <Footer />
     </div>
