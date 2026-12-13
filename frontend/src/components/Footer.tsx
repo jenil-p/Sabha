@@ -79,7 +79,7 @@ export function Footer() {
       <div className="w-full overflow-hidden flex items-end justify-center pt-2 px-0">
         <span
           aria-hidden="true"
-          className="font-display block w-full text-center select-none text-transparent bg-clip-text bg-cover bg-center leading-[0.74] text-[28vw] md:text-[31vw] tracking-[-0.06em] translate-y-[10%] md:translate-y-[12%]"
+          className="font-display block w-full text-center select-none text-transparent bg-clip-text bg-cover bg-[center_58%] brightness-110 contrast-105 leading-[0.74] text-[28vw] md:text-[31vw] tracking-[-0.06em] translate-y-[10%] md:translate-y-[12%]"
           style={{
             backgroundImage: "url('/images/hero-auditorium.jpg')",
           }}
